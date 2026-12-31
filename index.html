@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محطة Prestige | ملابس رجالية</title>
+<meta name="claude:search" content="متجر ملابس رجالية تجريبي باسم محطة Prestige. يتصفح الزائر المنتجات ويطلب بالدفع عند الاستلام، مع لوحة طلبات تجريبية.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1826;--card:#16263a;--line:#2b405a;--ink:#f3efe6;--mute:#9fb0c3;--gold:#d2aa62}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main,header,footer{max-width:520px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center}
+a{color:inherit;text-decoration:none}
+.logo{font-weight:900;font-size:20px}.logo b{color:var(--gold)}
+button,.btn{font:700 15px Cairo,sans-serif;background:var(--gold);color:#0d1826;border:0;border-radius:30px;padding:10px 22px;cursor:pointer;display:inline-block}
+.slider{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12%;scrollbar-width:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;position:relative}
+img{width:100%;display:block;border-radius:18px;aspect-ratio:3/4;object-fit:cover}
+.tag{position:absolute;inset:auto 10px 10px;background:#0d1826e8;border-radius:30px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.hero{text-align:center;padding:22px 0}.hero h1{font-size:34px;font-weight:900}.hero p{color:var(--mute);margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.chip.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.price{color:var(--gold);font-weight:700}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+input,select{width:100%;font:15px Cairo,sans-serif;padding:10px;margin:5px 0;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="#home">محطة <b>Prestige</b></a><a href="#admin">الإدارة</a></header>
+<main id="app"></main>
+<footer><div class="row" style="justify-content:center"><span>الدفع عند الاستلام</span> | <span>توصيل 58 ولاية</span> | <span>تبديل المقاس</span></div>© محطة Prestige</footer>
+<script>
+// ===== عدّل هنا =====
+const WHATSAPP = "213000000000"; // رقمك بصيغة 213XXXXXXXXX
+const SHIP = {home:700, office:450}; // سعر التوصيل
+// لتغيير صورة: ضع الملف في مجلد images واكتب img:"images/1.jpg"
+const DEFAULTS = [
+ {id:1,name:"قميص كلاسيك",price:3200,cat:"قمصان",img:"",c:"#dfe6ee"},
+ {id:2,name:"جاكيت شتوي",price:7900,cat:"جاكيتات",img:"",c:"#6b4a32"},
+ {id:3,name:"سروال شينو",price:3600,cat:"سراويل",img:"",c:"#b8a179"},
+ {id:4,name:"طقم رسمي",price:14500,cat:"أطقم",img:"",c:"#2f3b52"},
+ {id:5,name:"تريكو صوف",price:4200,cat:"تريكو",img:"",c:"#5e2b33"},
+ {id:6,name:"معطف طويل",price:9800,cat:"جاكيتات",img:"",c:"#3d4a3a"}
+];
+// ====================
+const WIL="أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,عين صالح,عين قزام,تقرت,جانت,المغير,المنيعة".split(",");
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let products=load("mp_products",DEFAULTS), orders=load("mp_orders",[]), filter="الكل";
+const app=document.getElementById("app");
+const esc=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
+const da=n=>n.toLocaleString("fr-DZ")+" د.ج";
+const pic=p=>esc(p.img||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#c9ced6"/><path d="M105 80L45 120 25 260 70 268 85 180V340H215V180L230 268 275 260 255 120 195 80 150 115Z" fill="${p.c||"#46546a"}"/><text x="150" y="380" text-anchor="middle" font-size="18" fill="#333">صورة مؤقتة</text></svg>`));
+const card=p=>`<a href="#p${p.id}"><img src="${pic(p)}" alt="${esc(p.name)}"><div>${esc(p.name)}</div><div class="price">${da(p.price)}</div></a>`;
+
+function home(){
+ const cats=["الكل",...new Set(products.map(p=>p.cat))];
+ app.innerHTML=`<div class="slider">${products.slice(0,4).map(p=>`<div class="slide"><img src="${pic(p)}" alt=""><div class="tag"><span>${esc(p.name)}<br><span class="price">${da(p.price)}</span></span><a class="btn" href="#p${p.id}">اطلب الآن</a></div></div>`).join("")}</div>
+ <div class="hero"><h1>محطة Prestige</h1><p>أناقة الرجل تبدأ من هنا، تشكيلة خريف وشتاء</p><button id="go">اكتشف التشكيلة</button></div>
+ <div class="row" id="cats">${cats.map(c=>`<button class="chip ${c==filter?"on":""}">${esc(c)}</button>`).join("")}</div>
+ <div class="grid">${products.filter(p=>filter=="الكل"||p.cat==filter).map(card).join("")}</div>`;
+ go.onclick=()=>cats_().scrollIntoView({behavior:"smooth"});
+ const cats_=()=>document.getElementById("cats");
+ cats_().onclick=e=>{if(e.target.tagName=="BUTTON"){filter=e.target.textContent;home();cats_().scrollIntoView()}};
+}
+function product(p){
+ let size="M",qty=1;
+ app.innerHTML=`<img src="${pic(p)}" alt="${esc(p.name)}"><h2>${esc(p.name)}</h2><div class="price">${da(p.price)}</div>
+ <div class="row" id="sizes">${["M","L","XL","XXL"].map(s=>`<button type="button" class="chip ${s==size?"on":""}">${s}</button>`).join("")}</div>
+ <form class="box" id="f"><b>نموذج الطلب السريع</b>
+ <input name="name" placeholder="الاسم الكامل" required>
+ <input name="phone" type="tel" placeholder="رقم الهاتف 05/06/07" pattern="0[567][0-9]{8}" required>
+ <select name="wil" required><option value="">اختر الولاية</option>${WIL.map((w,i)=>`<option>${i+1} - ${w}</option>`).join("")}</select>
+ <input name="town" placeholder="البلدية" required>
+ <select name="ship"><option value="home">توصيل للمنزل (${da(SHIP.home)})</option><option value="office">توصيل للمكتب (${da(SHIP.office)})</option></select>
+ <input name="qty" type="number" min="1" max="10" value="1" aria-label="الكمية">
+ <p>المجموع: <b class="price" id="tot"></b></p><button>تأكيد الطلب</button></form>`;
+ const total=()=>p.price*qty+SHIP[f.elements.ship.value];
+ const upd=()=>{qty=Math.max(1,+f.elements.qty.value||1);tot.textContent=da(total())};
+ f.oninput=upd;upd();
+ sizes.onclick=e=>{if(e.target.tagName!="BUTTON")return;size=e.target.textContent;[...sizes.children].forEach(b=>b.classList.toggle("on",b==e.target))};
+ f.onsubmit=e=>{e.preventDefault();
+  const o=Object.fromEntries(new FormData(f));
+  Object.assign(o,{item:p.name,size,total:total(),status:"جديد"});
+  orders.unshift(o);save("mp_orders",orders);
+  const msg=`طلب جديد\n${o.item} | مقاس ${size} | كمية ${qty}\n${o.name} - ${o.phone}\n${o.wil}، ${o.town}\n${o.ship=="home"?"للمنزل":"للمكتب"}\nالمجموع: ${da(o.total)}`;
+  f.innerHTML=`<p>بقيت خطوة: أرسل طلبك عبر واتساب لتأكيده.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}">إرسال عبر واتساب</a>`;
+ };
+}
+function admin(){
+ const ST=["جديد","مؤكد","قيد التوصيل","تم التسليم","ملغى"];
+ app.innerHTML=`<p class="box">لوحة تجريبية: البيانات محفوظة في هذا الجهاز فقط.</p>
+ <h2>الطلبات (${orders.length})</h2>${orders.map((o,i)=>`<div class="box"><b>${esc(o.name)}</b> ${esc(o.phone)}<br>${esc(o.item)} (${esc(o.size)}) × ${esc(o.qty)}<br>${esc(o.wil)}<br><span class="price">${da(o.total)}</span><select data-i="${i}">${ST.map(s=>`<option ${s==o.status?"selected":""}>${s}</option>`).join("")}</select><a class="btn" href="tel:${esc(o.phone)}">اتصال</a></div>`).join("")||"<p>لا توجد طلبات بعد. جرّب طلب منتج من المتجر.</p>"}
+ <h2>المنتجات</h2><form class="box" id="add"><input name="name" placeholder="اسم المنتج" required><input name="price" type="number" min="1" placeholder="السعر" required><input name="cat" placeholder="التصنيف" required><input name="img" placeholder="رابط الصورة (اختياري)"><button>إضافة منتج</button></form>
+ ${products.map(p=>`<div class="box row" style="justify-content:space-between"><span>${esc(p.name)} | ${da(p.price)}</span><button class="chip" data-del="${p.id}">حذف</button></div>`).join("")}`;
+ app.querySelectorAll("[data-i]").forEach(s=>s.onchange=()=>{orders[s.dataset.i].status=s.value;save("mp_orders",orders)});
+ app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.ok){products=products.filter(p=>p.id!=b.dataset.del);save("mp_products",products);admin()}else{b.dataset.ok=1;b.textContent="اضغط للتأكيد"}});
+ add.onsubmit=e=>{e.preventDefault();const p=Object.fromEntries(new FormData(add));products.push({...p,id:Date.now(),price:+p.price});save("mp_products",products);admin()};
+}
+function route(){
+ const h=location.hash.slice(1), p=products.find(x=>"p"+x.id==h);
+ p?product(p):h=="admin"?admin():home();
+ scrollTo(0,0);
+}
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
